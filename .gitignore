@@ -8,3 +8,5 @@ api/.windsurf/
 skills-lock.json
 api/skills-lock.json
 EOF
+
+api/dist/
