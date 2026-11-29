@@ -1,6 +1,11 @@
+// client/src/components/BookCard.jsx
 import { Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext';
 
 export default function BookCard({ book }) {
+  const { addBook, removeBook, isInReadingList } = useReadingList();
+  const saved = isInReadingList(book.id);
+
   return (
     <article className="book-card">
       <div className="book-card-body">
@@ -14,13 +19,17 @@ export default function BookCard({ book }) {
       </div>
 
       <div className="book-card-footer">
-        <span className="copies-badge">
-          {book.totalCopies ?? 1} {book.totalCopies === 1 ? 'copy' : 'copies'}
-        </span>
+        <button
+          type="button"
+          onClick={() => (saved ? removeBook(book.id) : addBook(book))}
+          className={saved ? 'saved-btn' : 'bookmark-btn'}
+        >
+          {saved ? 'Saved ✓' : '+ Reading List'}
+        </button>
         <Link to={`/books/${book.id}`} className="details-link">
-          View Details &rarr;
+          Details &rarr;
         </Link>
       </div>
     </article>
   );
-}
+} 
