@@ -1,9 +1,46 @@
 // client/src/pages/ReadingListPage.jsx
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useReadingList } from '../context/ReadingListContext';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function ReadingListPage() {
   const { items, removeBook, clearList } = useReadingList();
+  const { token } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  async function handleBorrowSubmit() {
+    setError('');
+    setSuccess('');
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(`${API_URL}/borrow-requests`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ bookIds: items.map((b) => b.id) }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to submit borrow request');
+      }
+
+      clearList();
+      setSuccess('Borrow request submitted successfully!');
+    } catch (err) {
+      setError(err.message || 'Unable to submit borrow request.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <section className="reading-list-page">
@@ -13,11 +50,33 @@ export default function ReadingListPage() {
           <p className="detail-author">Saved titles persist automatically across refreshes.</p>
         </div>
         {items.length > 0 && (
-          <button type="button" onClick={clearList} className="danger-btn">
-            Clear All
-          </button>
+          <div className="filter-group">
+            <button
+              type="button"
+              onClick={handleBorrowSubmit}
+              disabled={submitting}
+              className="primary-btn"
+            >
+              {submitting ? 'Submitting...' : 'Submit Borrow Request'}
+            </button>
+            <button type="button" onClick={clearList} className="danger-btn">
+              Clear All
+            </button>
+          </div>
         )}
       </div>
+
+      {error && (
+        <div className="state-box error-box" role="alert">
+          {Array.isArray(error) ? error.join(', ') : error}
+        </div>
+      )}
+
+      {success && (
+        <div className="state-box success-box" role="status">
+          {success}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="state-box empty-box">

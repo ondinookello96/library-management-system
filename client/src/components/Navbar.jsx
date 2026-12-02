@@ -20,6 +20,7 @@ export default function Navbar() {
             Reading List <span className="nav-badge">({items.length})</span>
           </Link>
           <Link to="/book-space">Book a Space</Link>
+          {user?.role === 'LIBRARIAN' && <Link to="/admin">Admin</Link>}
 
           {token ? (
             <>
