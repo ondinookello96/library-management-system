@@ -2,11 +2,12 @@
 
 This project uses **Render PostgreSQL + Render Web Service + Vercel**. The production services are live:
 
-- **Frontend:** [https://library-management-system-qrkvzb30x-ondinookello96.vercel.app](https://library-management-system-qrkvzb30x-ondinookello96.vercel.app)
+- **Frontend:** [https://library-management-system-five-gules.vercel.app](https://library-management-system-five-gules.vercel.app)
 - **API:** [https://library-management-api-z7qt.onrender.com](https://library-management-api-z7qt.onrender.com)
 - **Database:** Render free PostgreSQL, 1 GB, scheduled to expire on **January 5, 2027** unless upgraded. The free API instance spins down after inactivity.
 
 The API's production migrations have been applied. The Render API allows both the current Vercel frontend and the previous frontend origin.
+The Vercel deployment is public; Vercel Authentication is disabled for this project. Application authentication and role-based API access remain enabled.
 
 ## 1. Prepare the Repository
 
@@ -65,6 +66,7 @@ The API's production migrations have been applied. The Render API allows both th
 
 5. Deploy the client and note its Vercel origin.
 6. Update the Render API's `FRONTEND_URL` to the Vercel origin and redeploy the API.
+7. For a public capstone/demo site, open **Project Settings → Deployment Protection** and disable **Require Log In** under Vercel Authentication. This removes the Vercel team sign-in wall; it does not disable the application's own login or authorization.
 
 `client/vercel.json` rewrites client-side routes to `/index.html`, so refreshing routes such as `/login`, `/reading-list`, and `/admin` returns the React application instead of a static-host 404.
 
@@ -88,6 +90,7 @@ The flag is checked on every API startup, so remove it after the successful setu
 - **Jest and ESM:** NestJS dependencies use ESM while the API project uses TypeScript. Jest runs with `--experimental-vm-modules`; `ts-jest` uses ESM output (`module: ESNext`). The E2E suite mocks only the throttler to avoid its CommonJS/ESM interop failure in Jest; rate limiting itself is not covered by those E2E assertions.
 - **CORS and dynamic ports:** `api/src/main.ts` listens on the platform-provided `PORT` and binds to `0.0.0.0`. Set `FRONTEND_URL` to the deployed frontend origin; multiple allowed origins can be comma-separated.
 - **React Router refreshes:** Vercel needs a rewrite to serve the SPA entry point for client-side routes. This is configured in `client/vercel.json`.
+- **Vercel sign-in wall:** Deployment Protection's **Require Log In** setting initially redirected visitors to Vercel SSO. It was disabled so the production frontend is publicly accessible; application-level patron and librarian authentication remains in place.
 
 ## Release Checklist
 
@@ -96,7 +99,8 @@ The flag is checked on every API startup, so remove it after the successful setu
 - [x] The database has been migrated by the production start command.
 - [x] Vercel `VITE_API_URL` points to the Render API origin.
 - [x] Render `FRONTEND_URL` matches the deployed Vercel origin.
+- [x] Vercel deployment allows public access without requiring a Vercel account.
 - [x] API and client builds pass; both deployments are live.
 - [x] `README.md` contains the live service origins.
+- [x] Temporary smoke-test bootstrap environment variables were removed after setup.
 - [ ] Upgrade or replace the temporary PostgreSQL database before January 5, 2027.
-- [ ] Remove the temporary smoke-test bootstrap environment variables after the initial setup deploy.

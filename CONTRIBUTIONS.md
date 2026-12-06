@@ -1,6 +1,10 @@
 # Solo Contribution Log
 
-This log summarizes the solo implementation and deployment preparation recorded in the repository. Cloud services have not yet been provisioned, so deployment work below refers to configuration and documentation rather than a live release.
+This log summarizes the solo implementation, testing, and live deployment of the Library Management System. The public frontend is hosted on Vercel and the API and PostgreSQL database are hosted on Render.
+
+- **Live frontend:** https://library-management-system-five-gules.vercel.app
+- **Live API:** https://library-management-api-z7qt.onrender.com
+- **Live deployment screenshots:** [docs/screenshots/](docs/screenshots/)
 
 ## Backend Architecture
 
@@ -38,7 +42,10 @@ This log summarizes the solo implementation and deployment preparation recorded 
 ## Cloud Deployment Preparation
 
 - Configured API startup to use the injected port, bind to `0.0.0.0`, and enable credentialed CORS from `FRONTEND_URL`.
-- Added a production start script that applies committed Prisma migrations before launching the compiled API.
-- Added Vercel SPA routing configuration and documented Render PostgreSQL, Render API, and Vercel client settings.
-- Recorded deployment environment variables, migration requirements, testing caveats, and the destructive behavior of the current seed script.
-- Prepared local UI screenshots for the README; they use representative sample API responses and are not live-deployment captures.
+- Deployed the PostgreSQL database and NestJS API to Render; configured production environment variables and migration-on-start behavior.
+- Deployed the React/Vite client to Vercel with SPA rewrites for direct route navigation.
+- Configured CORS for the deployed frontend, enabled public access by disabling Vercel's deployment sign-in requirement, and retained application JWT/RBAC protection.
+- Created an idempotent, environment-gated smoke-test setup for a sample book, study room, and librarian role; removed the setup flags after the initial deployment.
+- Rotated the exposed PostgreSQL credential, updated the API connection string, revoked the old credential, and verified the API remained healthy.
+- Captured five screenshots from the live deployment for the capstone README.
+- Documented service configuration, environment variables, migration steps, deployment issues, and production caveats in `DEPLOYMENT.md`.

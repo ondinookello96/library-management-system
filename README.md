@@ -25,22 +25,30 @@ The project supports **UN Sustainable Development Goal 4: Quality Education** by
 
 ## Screenshots
 
-These are local UI captures made with representative API responses. They demonstrate the client UI and are not screenshots of a live deployment.
+The following screenshots were captured from the live Vercel deployment using the production API and smoke-test records.
 
-![Book catalog with search, genre filters, and reading-list actions](docs/screenshots/catalog.png)
+![Live catalog home with search, genre filters, and the smoke-test book](docs/screenshots/live-catalog.png)
 
-![Book details, average rating, and patron review form](docs/screenshots/book-reviews.png)
+![Live book details showing its average star rating and patron review](docs/screenshots/live-book-detail-reviews.png)
+
+![Live reading list with the borrow-request submission action](docs/screenshots/live-reading-list-borrow.png)
+
+![Live study-space booking form](docs/screenshots/live-space-booking.png)
+
+![Live librarian dashboard with a borrow request and study-space booking](docs/screenshots/live-librarian-admin.png)
 
 ## Live Deployed URLs
 
-- **Frontend (Vercel):** [https://library-management-system-qrkvzb30x-ondinookello96.vercel.app](https://library-management-system-qrkvzb30x-ondinookello96.vercel.app)
+- **Frontend (Vercel):** [https://library-management-system-five-gules.vercel.app](https://library-management-system-five-gules.vercel.app)
 - **Backend API (Render):** [https://library-management-api-z7qt.onrender.com](https://library-management-api-z7qt.onrender.com)
 
 The API and frontend are deployed on their free plans. The Render PostgreSQL instance is a temporary free database scheduled to expire on **January 5, 2027** unless upgraded. The free API instance also spins down during inactivity, which can delay its first response.
 
+The frontend is publicly accessible without a Vercel account; patron and librarian actions still require signing in to the application.
+
 ### Quick Live Smoke Test
 
-Open the [live frontend](https://library-management-system-qrkvzb30x-ondinookello96.vercel.app), search for **Smoke Test Book**, sign in to leave a star review and submit a borrow request, try booking **Smoke Test Study Room**, and visit `/admin` with the smoke-test librarian account.
+Open the [live frontend](https://library-management-system-five-gules.vercel.app), search for **Smoke Test Book**, sign in to leave a star review and submit a borrow request, try booking **Smoke Test Study Room**, and visit `/admin` with the smoke-test librarian account.
 
 The sample records are created by the non-destructive `seed:smoke-test` setup. Do not run the regular `api/prisma/seed.ts` against production; it deletes existing users, books, genres, and reviews.
 
