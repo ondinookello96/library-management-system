@@ -31,7 +31,7 @@ This project is prepared for **Render PostgreSQL + Render Web Service + Vercel**
    npm run start:prod
    ```
 
-   The production script runs `npx --no-install prisma migrate deploy` before starting `node dist/main.js`.
+   The production script runs `npx --no-install prisma migrate deploy` before starting `node dist/src/main.js`.
 
 5. Configure these service environment variables:
 
