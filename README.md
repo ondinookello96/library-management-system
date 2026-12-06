@@ -1,36 +1,98 @@
-# Library Management System - Data Layer
+# Library Management System
 
-A robust data layer for a library catalog system built using NestJS, Prisma ORM, and PostgreSQL.
+A full-stack library application for discovering books, managing borrowing and study-space bookings, and sharing patron reviews.
 
-## Project Structure
+## Project Overview and UN SDG 4
 
-- `api/prisma/schema.prisma` - Data models (`User`, `Role`, `Genre`, `Book`, `Review`) and relational schema.
-- `api/prisma/seed.ts` - Database seeder script populating genres and books.
-- `api/src/prisma/prisma.service.ts` - NestJS service wrapping the PrismaClient lifecycle.
-- `api/.env.example` - Example environment variables configuration.
+The project supports **UN Sustainable Development Goal 4: Quality Education** by making a catalog of learning resources easier to discover and by providing tools to manage access to books and study spaces. It is an educational software project; it does not claim formal affiliation with the United Nations or measured SDG impact.
 
----
+## Features
 
-## Schema Decisions
+- Browse, search, sort, and filter the book catalog by genre.
+- JWT authentication with Patron and Librarian roles.
+- Submit and manage book-borrowing requests; librarians can approve and update returns.
+- Calculate overdue fines when a librarian records a returned book.
+- Book and manage study-space reservations, with overlapping active bookings rejected.
+- Save books to a browser-based reading list.
+- **Book Reviews & Star Ratings:** patrons can leave a 1–5 star rating and optional comment. A patron's review is upserted, so they can update it; the book page shows reviews and the average rating.
 
-### Why Reference `Genre` Rather Than Embed It?
+## Technology Stack
 
-In this relational design, `Book` references `Genre` via a foreign key (`genreId`) with a relation constraint rather than embedding category details inside the book record. The key architectural motivations include:
+- **API:** NestJS, Prisma ORM 7, PostgreSQL, JWT, class-validator
+- **Client:** React, Vite, React Router
+- **Testing:** Jest, ts-jest, Supertest
+- **Deployment configuration:** Render for PostgreSQL and the API; Vercel for the client
 
-1. **Normalization & Single Source of Truth**:
-   - Genres possess their own metadata (such as standardized names and descriptions). Maintaining a dedicated `Genre` table eliminates redundant text across thousands of catalog items.
-   - Renaming or updating a genre description happens in one row, preventing inconsistent or drifting taxonomy states across books.
+## Screenshots
 
-2. **Data Integrity & Relational Constraints**:
-   - Foreign key constraints enforce referential integrity at the database engine level, preventing orphaned books or typos in genre categorization.
-   - Cascade rules and index lookups allow clean maintenance of category hierarchies and relationships.
+These are local UI captures made with representative API responses. They demonstrate the client UI and are not screenshots of a live deployment.
 
-3. **Query Performance & Aggregations**:
-   - Distinct genre tables allow efficient filtering, indexing, and aggregations (such as counting books per genre or querying active categories) without performing full-table scans over book records.
+![Book catalog with search, genre filters, and reading-list actions](docs/screenshots/catalog.png)
 
----
+![Book details, average rating, and patron review form](docs/screenshots/book-reviews.png)
 
-## Prisma vs. Document Databases (e.g., MongoDB)
+## Live Deployed URLs
 
-- **Declarative Schema vs. Schema-on-Read**: In a document database like MongoDB, documents in the same collection can have divergent shapes, leaving schema enforcement to application-level libraries (like Mongoose). Prisma models enforce strict, compile-time type safety and database-level invariants.
-- **Explicit Foreign Key Relations**: While document databases encourage embedding child records (e.g., embedding genres or reviews directly inside a book document), Prisma maps relational joins (`@relation`) to foreign keys, providing predictable ACID transactions and normalized indexing.
+Deployment has not been completed yet. Replace these entries with the live origins after deploying:
+
+- **Frontend (Vercel):** Pending deployment
+- **Backend API (Render):** Pending deployment
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js and npm compatible with the versions in the project manifests
+- A running PostgreSQL instance and an empty or development database
+
+### API
+
+In PowerShell, from the repository root:
+
+```powershell
+Set-Location api
+npm install
+Copy-Item .env.example .env
+```
+
+Edit `api/.env` and set `DATABASE_URL` to your PostgreSQL connection string and `JWT_SECRET` to a long, private value. Keep only one `JWT_SECRET` entry in the file, and do not commit `.env`.
+
+Then generate Prisma Client, apply the checked-in migrations, and start the API:
+
+```powershell
+npx --no-install prisma generate
+npx --no-install prisma migrate deploy
+npm run start:dev
+```
+
+The API listens on port `3000` by default. `PORT` can override it.
+
+### Client
+
+In a second terminal, from the repository root:
+
+```powershell
+Set-Location client
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Set `VITE_API_URL` in `client/.env` to the API origin, normally `http://localhost:3000`. Vite prints the client URL when it starts, normally `http://localhost:5173`.
+
+### Tests and Builds
+
+```powershell
+Set-Location api
+npm test -- --runInBand
+npm run test:e2e -- --runInBand
+npm run build
+```
+
+The E2E suite requires a migrated PostgreSQL database and creates then removes its own test records. The seed script is destructive: it deletes reviews, books, genres, and users before inserting catalog data. Run it only against a disposable, empty development database.
+
+## Data Model
+
+Books reference a normalized `Genre` row rather than duplicating genre details. Foreign keys preserve relational integrity. Reviews reference both books and users, and a unique `[bookId, userId]` constraint enforces one review per patron per book.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render and Vercel deployment checklist and [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the solo contribution log.
