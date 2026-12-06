@@ -33,10 +33,12 @@ These are local UI captures made with representative API responses. They demonst
 
 ## Live Deployed URLs
 
-Deployment has not been completed yet. Replace these entries with the live origins after deploying:
+- **Frontend (Vercel):** [https://library-management-system-five-gules.vercel.app](https://library-management-system-five-gules.vercel.app)
+- **Backend API (Render):** [https://library-management-api-z7qt.onrender.com](https://library-management-api-z7qt.onrender.com)
 
-- **Frontend (Vercel):** Pending deployment
-- **Backend API (Render):** Pending deployment
+The API and frontend are deployed on their free plans. The Render PostgreSQL instance is a temporary free database scheduled to expire on **January 5, 2027** unless upgraded. The free API instance also spins down during inactivity, which can delay its first response.
+
+The production database has migrations applied but has not been seeded. Do not run the current seed script against it: the script deletes existing users, books, genres, and reviews, and does not create study spaces or a librarian account.
 
 ## Local Setup
 

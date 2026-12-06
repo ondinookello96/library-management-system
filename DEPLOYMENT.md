@@ -1,6 +1,12 @@
 # Deployment Guide
 
-This project is prepared for **Render PostgreSQL + Render Web Service + Vercel**. No live services or production URLs have been provisioned yet.
+This project uses **Render PostgreSQL + Render Web Service + Vercel**. The production services are live:
+
+- **Frontend:** [https://library-management-system-five-gules.vercel.app](https://library-management-system-five-gules.vercel.app)
+- **API:** [https://library-management-api-z7qt.onrender.com](https://library-management-api-z7qt.onrender.com)
+- **Database:** Render free PostgreSQL, 1 GB, scheduled to expire on **January 5, 2027** unless upgraded. The free API instance spins down after inactivity.
+
+The API's production migrations have been applied. The database is not seeded; catalog/librarian provisioning remains outstanding because the current seed script deletes existing records and does not create study spaces or a librarian account.
 
 ## 1. Prepare the Repository
 
@@ -42,7 +48,7 @@ This project is prepared for **Render PostgreSQL + Render Web Service + Vercel**
    | `FRONTEND_URL` | Exact Vercel origin, for example `https://your-project.vercel.app` |
    | `PORT` | Leave to Render; the API reads the injected value and falls back to `3000` locally |
 
-   `FRONTEND_URL` accepts comma-separated origins. Do not include URL paths. Choose the expected Vercel production origin before the first API deploy when possible, then confirm it after the client is live. The API's fallback allows any origin when this variable is unset, so do not leave it unset in production.
+   `FRONTEND_URL` accepts comma-separated origins. Do not include URL paths. The current production value is `https://library-management-system-five-gules.vercel.app`. The API's fallback allows any origin when this variable is unset, so do not leave it unset in production.
 
 6. Deploy the API and note its Render origin, for example `https://your-api.onrender.com`.
 
@@ -75,10 +81,12 @@ Do **not** run the current seed script against a database containing production 
 
 ## Release Checklist
 
-- [ ] All required Prisma migrations are committed and present in the deployed checkout.
-- [ ] Render `DATABASE_URL` and `JWT_SECRET` are set privately.
-- [ ] The database has been migrated by the production start command.
-- [ ] Vercel `VITE_API_URL` points to the Render API origin.
-- [ ] Render `FRONTEND_URL` matches the deployed Vercel origin.
-- [ ] API and client builds pass.
-- [ ] Replace the pending URL entries in `README.md` with the live service origins after deployment.
+- [x] All required Prisma migrations are committed and present in the deployed checkout.
+- [x] Render `DATABASE_URL` and `JWT_SECRET` are configured privately.
+- [x] The database has been migrated by the production start command.
+- [x] Vercel `VITE_API_URL` points to the Render API origin.
+- [x] Render `FRONTEND_URL` matches the deployed Vercel origin.
+- [x] API and client builds pass; both deployments are live.
+- [x] `README.md` contains the live service origins.
+- [ ] Upgrade or replace the temporary PostgreSQL database before January 5, 2027.
+- [ ] Seed the catalog and provision a librarian through a safe, non-destructive process.
