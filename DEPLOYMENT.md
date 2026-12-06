@@ -2,11 +2,11 @@
 
 This project uses **Render PostgreSQL + Render Web Service + Vercel**. The production services are live:
 
-- **Frontend:** [https://library-management-system-five-gules.vercel.app](https://library-management-system-five-gules.vercel.app)
+- **Frontend:** [https://library-management-system-qrkvzb30x-ondinookello96.vercel.app](https://library-management-system-qrkvzb30x-ondinookello96.vercel.app)
 - **API:** [https://library-management-api-z7qt.onrender.com](https://library-management-api-z7qt.onrender.com)
 - **Database:** Render free PostgreSQL, 1 GB, scheduled to expire on **January 5, 2027** unless upgraded. The free API instance spins down after inactivity.
 
-The API's production migrations have been applied. The database is not seeded; catalog/librarian provisioning remains outstanding because the current seed script deletes existing records and does not create study spaces or a librarian account.
+The API's production migrations have been applied. The Render API allows both the current Vercel frontend and the previous frontend origin.
 
 ## 1. Prepare the Repository
 
@@ -37,7 +37,7 @@ The API's production migrations have been applied. The database is not seeded; c
    npm run start:prod
    ```
 
-   The production script runs `npx --no-install prisma migrate deploy` before starting `node dist/src/main.js`.
+   The production script runs `npx --no-install prisma migrate deploy`, invokes the gated smoke-test setup, then starts `node dist/src/main.js`.
 
 5. Configure these service environment variables:
 
@@ -48,7 +48,7 @@ The API's production migrations have been applied. The database is not seeded; c
    | `FRONTEND_URL` | Exact Vercel origin, for example `https://your-project.vercel.app` |
    | `PORT` | Leave to Render; the API reads the injected value and falls back to `3000` locally |
 
-   `FRONTEND_URL` accepts comma-separated origins. Do not include URL paths. The current production value is `https://library-management-system-five-gules.vercel.app`. The API's fallback allows any origin when this variable is unset, so do not leave it unset in production.
+   `FRONTEND_URL` accepts comma-separated origins. Do not include URL paths. The current production value includes `https://library-management-system-qrkvzb30x-ondinookello96.vercel.app` and `https://library-management-system-five-gules.vercel.app`. The API's fallback allows any origin when this variable is unset, so do not leave it unset in production.
 
 6. Deploy the API and note its Render origin, for example `https://your-api.onrender.com`.
 
@@ -68,9 +68,19 @@ The API's production migrations have been applied. The database is not seeded; c
 
 `client/vercel.json` rewrites client-side routes to `/index.html`, so refreshing routes such as `/login`, `/reading-list`, and `/admin` returns the React application instead of a static-host 404.
 
-## 5. Database Seeding and Staff Access
+## 5. Smoke-Test Data and Staff Access
 
-Do **not** run the current seed script against a database containing production data. `api/prisma/seed.ts` deletes existing reviews, books, genres, and users before inserting genres and books. It does not seed study spaces or create a librarian account. Use it only with an empty, disposable database, or replace it with a non-destructive, production-appropriate seed process before using it on a live database.
+The regular `api/prisma/seed.ts` is destructive: it deletes existing reviews, books, genres, and users. Never run it against production.
+
+For a demo/smoke-test environment, the separate `api/prisma/seed-smoke-test.cjs` script uses idempotent upserts for a sample genre, book, and study room. It only runs when `RUN_SMOKE_TEST_SETUP=true`. To promote an account to Librarian, first register it through the app with a password you choose, then set `SMOKE_TEST_LIBRARIAN_EMAIL` to that exact email. The script changes only that account's role; it never creates or resets passwords.
+
+1. Register a dedicated account through the frontend using a password you choose.
+2. Set `RUN_SMOKE_TEST_SETUP=true` and optionally `SMOKE_TEST_LIBRARIAN_EMAIL` to the registered email on the API service.
+3. Deploy and wait until the API reports a successful deployment. The fixtures remain in the database; the script never deletes records.
+4. Remove `RUN_SMOKE_TEST_SETUP` and `SMOKE_TEST_LIBRARIAN_EMAIL` from Render and redeploy. This prevents the bootstrap from running on future starts.
+5. Use a separate patron account to test reviews, borrowing, and bookings; use the promoted account for `/admin`.
+
+The flag is checked on every API startup, so remove it after the successful setup deployment. For non-demo production systems, use a separate staging database and do not keep test fixtures in the live catalog.
 
 ## Resolved Development and Deployment Issues
 
@@ -89,4 +99,4 @@ Do **not** run the current seed script against a database containing production 
 - [x] API and client builds pass; both deployments are live.
 - [x] `README.md` contains the live service origins.
 - [ ] Upgrade or replace the temporary PostgreSQL database before January 5, 2027.
-- [ ] Seed the catalog and provision a librarian through a safe, non-destructive process.
+- [ ] Remove the temporary smoke-test bootstrap environment variables after the initial setup deploy.

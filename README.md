@@ -33,12 +33,16 @@ These are local UI captures made with representative API responses. They demonst
 
 ## Live Deployed URLs
 
-- **Frontend (Vercel):** [https://library-management-system-five-gules.vercel.app](https://library-management-system-five-gules.vercel.app)
+- **Frontend (Vercel):** [https://library-management-system-qrkvzb30x-ondinookello96.vercel.app](https://library-management-system-qrkvzb30x-ondinookello96.vercel.app)
 - **Backend API (Render):** [https://library-management-api-z7qt.onrender.com](https://library-management-api-z7qt.onrender.com)
 
 The API and frontend are deployed on their free plans. The Render PostgreSQL instance is a temporary free database scheduled to expire on **January 5, 2027** unless upgraded. The free API instance also spins down during inactivity, which can delay its first response.
 
-The production database has migrations applied but has not been seeded. Do not run the current seed script against it: the script deletes existing users, books, genres, and reviews, and does not create study spaces or a librarian account.
+### Quick Live Smoke Test
+
+Open the [live frontend](https://library-management-system-qrkvzb30x-ondinookello96.vercel.app), search for **Smoke Test Book**, sign in to leave a star review and submit a borrow request, try booking **Smoke Test Study Room**, and visit `/admin` with the smoke-test librarian account.
+
+The sample records are created by the non-destructive `seed:smoke-test` setup. Do not run the regular `api/prisma/seed.ts` against production; it deletes existing users, books, genres, and reviews.
 
 ## Local Setup
 
